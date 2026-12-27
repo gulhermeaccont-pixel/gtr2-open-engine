@@ -3,8 +3,10 @@
    (a .dds, or a .mas archive), read with the engine's own code (game/mas.c, game/image.c). */
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "image.h"
 #include "mas.h"
@@ -15,7 +17,7 @@ static SDL_Texture *tex;
 static MasLibrary *lib;
 static const MasFile **items;
 static int item_count, item_at, tex_w, tex_h;
-static char status[256] = "Toque ABRIR e escolha um .dds ou .mas";
+static char status[256] = "Procurando...";
 static void *picked; /* the URI chosen, handed from the dialog's thread */
 
 static void SDLCALL on_pick(void *user, const char *const *files, int filter) {
@@ -24,6 +26,47 @@ static void SDLCALL on_pick(void *user, const char *const *files, int filter) {
         char *old = SDL_SetAtomicPointer(&picked, SDL_strdup(files[0]));
         SDL_free(old);
     }
+}
+
+/* The player's game files found on the phone: what lies under a folder named GameData. Archives (.gtr, .mas) first,
+   tracks before the rest, then loose pictures. */
+#define FOUND_MAX 4000
+static struct { char *path; int rank; } found[FOUND_MAX];
+static int found_count, found_at = -1;
+
+static int rank_of(const char *path) {
+    size_t l = strlen(path);
+    if (l < 4) return -1;
+    const char *ext = path + l - 4;
+    int archive = !SDL_strcasecmp(ext, ".gtr") || !SDL_strcasecmp(ext, ".mas");
+    if (!archive && SDL_strcasecmp(ext, ".dds")) return -1;
+    if (!archive) return 2;
+    return SDL_strcasestr(path, "/Locations/") ? 0 : 1;
+}
+
+static void scan(const char *dir, int depth, int in_game) {
+    DIR *d = opendir(dir);
+    if (!d) return;
+    struct dirent *e;
+    while (found_count < FOUND_MAX && (e = readdir(d))) {
+        if (e->d_name[0] == '.' || (depth == 0 && !strcmp(e->d_name, "Android"))) continue;
+        char path[1024];
+        struct stat st;
+        if (SDL_snprintf(path, sizeof(path), "%s/%s", dir, e->d_name) >= (int)sizeof(path) || lstat(path, &st)) continue;
+        if (S_ISDIR(st.st_mode)) {
+            if (depth < 10) scan(path, depth + 1, in_game || !SDL_strcasecmp(e->d_name, "GameData"));
+        } else if (in_game && rank_of(path) >= 0) {
+            found[found_count].path = SDL_strdup(path);
+            found[found_count++].rank = rank_of(path);
+        }
+    }
+    closedir(d);
+}
+
+static int by_rank(const void *a, const void *b) {
+    const int *x = &((const __typeof__(found[0]) *)a)->rank, *y = &((const __typeof__(found[0]) *)b)->rank;
+    if (*x != *y) return *x - *y;
+    return SDL_strcasecmp(((const __typeof__(found[0]) *)a)->path, ((const __typeof__(found[0]) *)b)->path);
 }
 
 static void set_texture(const char *name, const uint8_t *data, size_t size) {
@@ -100,6 +143,28 @@ static void open_file(const char *uri) {
     }
 }
 
+/* The next found file that shows a texture, from the one after the current. */
+static void next_found(void) {
+    for (int tried = 0; tried < found_count && tried < 40; tried++) {
+        found_at = (found_at + 1) % found_count;
+        open_file(found[found_at].path);
+        if (tex) return;
+    }
+}
+
+static void draw(void);
+
+static void find_files(void) {
+    for (int i = 0; i < found_count; i++) SDL_free(found[i].path);
+    found_count = 0, found_at = -1;
+    SDL_snprintf(status, sizeof(status), "Procurando a pasta do GTR2...");
+    draw();
+    scan("/storage/emulated/0", 0, 0);
+    qsort(found, (size_t)found_count, sizeof(found[0]), by_rank);
+    if (found_count) next_found();
+    else SDL_snprintf(status, sizeof(status), "Nao achei GameData. Permita o acesso aos arquivos.");
+}
+
 static void draw(void) {
     int w, h;
     SDL_GetRenderOutputSize(ren, &w, &h);
@@ -117,10 +182,15 @@ static void draw(void) {
     float k = SDL_max(2.0f, SDL_min(w, h) / 360.0f);
     SDL_SetRenderScale(ren, k, k);
     SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
-    SDL_RenderDebugTextFormat(ren, 8, 24, "Open-GTR2 v2 (%s)", SDL_GetRendererName(ren));
+    SDL_RenderDebugTextFormat(ren, 8, 24, "Open-GTR2 v3 (%s)", SDL_GetRendererName(ren));
     SDL_RenderDebugText(ren, 8, 36, status);
     if (item_count) SDL_RenderDebugTextFormat(ren, 8, 48, "%d/%d  toque nos lados", item_at + 1, item_count);
-    SDL_RenderDebugText(ren, (w / k - 40) / 2, (h - bar / 2) / k - 4, "ABRIR");
+    if (found_count && found_at >= 0) {
+        const char *p = found[found_at].path, *tail = strlen(p) > 60 ? p + strlen(p) - 60 : p;
+        SDL_RenderDebugTextFormat(ren, 8, 60, "arquivo %d/%d: %s", found_at + 1, found_count, tail);
+    }
+    SDL_RenderDebugText(ren, (w / k / 2 - 120) / 2, (h - bar / 2) / k - 4, "PROXIMO ARQUIVO");
+    SDL_RenderDebugText(ren, w / k * 0.75f - 28, (h - bar / 2) / k - 4, "ESCOLHER");
     SDL_SetRenderScale(ren, 1, 1);
     SDL_RenderPresent(ren);
 }
@@ -134,13 +204,17 @@ int main(int argc, char **argv) {
     ren = SDL_CreateRenderer(win, "opengles2");
     if (!ren) ren = SDL_CreateRenderer(win, 0);
     if (!ren) return 1;
+    find_files();
     for (;;) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_EVENT_QUIT) return 0;
+            /* back from the permission screen */
+            if (e.type == SDL_EVENT_DID_ENTER_FOREGROUND && !found_count) find_files();
             if (e.type == SDL_EVENT_FINGER_UP) {
                 float x = e.tfinger.x, y = e.tfinger.y;
-                if (y > 0.86f) SDL_ShowOpenFileDialog(on_pick, 0, win, 0, 0, 0, false);
+                if (y > 0.86f && x >= 0.5f) SDL_ShowOpenFileDialog(on_pick, 0, win, 0, 0, 0, false);
+                else if (y > 0.86f) found_count ? next_found() : find_files();
                 else if (item_count) {
                     item_at = (item_at + (x < 0.5f ? item_count - 1 : 1)) % item_count;
                     show_item();

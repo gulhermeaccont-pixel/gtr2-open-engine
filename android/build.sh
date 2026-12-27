@@ -17,7 +17,7 @@ cmake -S "$here" -B "$out/native" -DSDL_DIR="$sdl" -DCMAKE_BUILD_TYPE=RelWithDeb
 cmake --build "$out/native" --parallel
 
 mkdir -p "$out/classes" "$out/apk/lib/arm64-v8a"
-javac -nowarn -source 8 -target 8 -classpath "$jar" -d "$out/classes" "$sdl"/android-project/app/src/main/java/org/libsdl/app/*.java
+javac -nowarn -source 8 -target 8 -classpath "$jar" -d "$out/classes" "$sdl"/android-project/app/src/main/java/org/libsdl/app/*.java "$here"/java/br/opengtr2/*.java
 "$bt/d8" --min-api 24 --lib "$jar" --output "$out/apk" $(find "$out/classes" -name '*.class')
 cp "$(find "$out/native" -name libSDL3.so | head -1)" "$(find "$out/native" -name libmain.so | head -1)" "$out/apk/lib/arm64-v8a/"
 "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-strip "$out"/apk/lib/arm64-v8a/*.so
