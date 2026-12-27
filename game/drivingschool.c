@@ -10,6 +10,7 @@
 #include "glview.h"
 #include "physics.h"
 #include "plat.h"
+#include "settings.h"
 #include "race.h"
 #include "stepin.h"
 
