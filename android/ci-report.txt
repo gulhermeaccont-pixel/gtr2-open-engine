@@ -1,0 +1,118 @@
+commit: d219a704a28fd0858e3be119edf22d54dbaecc76
+run: https://github.com/gulhermeaccont-pixel/gtr2-open-engine/actions/runs/52064877608
+apk: failure
+game/bink.c: game/bink.c:11:10: fatal error: 'libavcodec/avcodec.h' file not found
+game/drivingschool.c: game/drivingschool.c:599:22: error: call to undeclared function 'settings_value'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+game/theme.c: game/theme_int.h:8:10: fatal error: 'lauxlib.h' file not found
+game/theme_api.c: game/theme_int.h:8:10: fatal error: 'lauxlib.h' file not found
+game/: 299 compile, 4 fail
+--- build log (errors and tail)
+[ 11%] Building C object sdl/CMakeFiles/SDL3-shared.dir/cmake_pch.h.pch
+[ 11%] Building C object sdl/CMakeFiles/SDL3-shared.dir/src/dynapi/SDL_dynapi.c.o
+[ 13%] Building C object sdl/CMakeFiles/SDL3-shared.dir/src/SDL_error.c.o
+--
+[ 99%] Building C object CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/common.c.o
+[100%] Linking C shared library libmain.so
+ld.lld: error: undefined symbol: plat_heap_size
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/common.c.o:(mem_try)
+
+ld.lld: error: undefined symbol: plat_heap_used
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/common.c.o:(mem_try)
+
+ld.lld: error: undefined symbol: port_fixed
+--
+>>> referenced 2 more times
+
+ld.lld: error: undefined symbol: plat_large_malloc
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/common.c.o:(mem_large)
+
+ld.lld: error: undefined symbol: port_on
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/common.c.o:(lang_compound)
+
+ld.lld: error: undefined symbol: plat_open
+--
+>>> referenced 1 more times
+
+ld.lld: error: undefined symbol: plat_seek
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/mas.c.o:(mas_index_open)
+
+ld.lld: error: undefined symbol: plat_read
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/mas.c.o:(mas_search_peek)
+
+ld.lld: error: undefined symbol: plat_close
+--
+>>> referenced 6 more times
+
+ld.lld: error: undefined symbol: modfs_generation
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/mas.c.o:(index_entry)
+
+ld.lld: error: undefined symbol: plat_stat
+--
+>>> referenced 8 more times
+
+ld.lld: error: undefined symbol: thread_now_us
+--
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: plat_pread
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/mas.c.o:(index_read)
+
+ld.lld: error: undefined symbol: resolve_from
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/mas.c.o:(mas_search_file)
+
+ld.lld: error: undefined symbol: dir_list
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/mas.c.o:(mas_search_file)
+
+ld.lld: error: undefined symbol: read_file
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/mas.c.o:(mas_search_read_where)
+
+ld.lld: error: undefined symbol: d3dx_unorm_table
+--
+>>> referenced 8 more times
+
+ld.lld: error: undefined symbol: d3dx_dxt_block
+--
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(dxt_piece)
+
+ld.lld: error: undefined symbol: d3dx_dxt_machine
+ld.lld: error: undefined symbol: d3dx_unorm_table
+>>> referenced by image.c:1261 (/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c:1261)
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(image_dxt_roundtrip)
+>>> referenced by image.c:1261 (/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c:1261)
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(image_dxt_roundtrip)
+>>> referenced by image.c:1261 (/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c:1261)
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(image_dxt_roundtrip)
+>>> referenced 8 more times
+
+ld.lld: error: undefined symbol: d3dx_dxt_block
+>>> referenced by image.c:1281 (/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c:1281)
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(image_dxt_roundtrip)
+>>> referenced by image.c:1395 (/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c:1395)
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(dxt_piece)
+
+ld.lld: error: undefined symbol: d3dx_dxt_machine
+>>> referenced by image.c:1443 (/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c:1443)
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(image_dxt_dds)
+
+ld.lld: error: undefined symbol: d3dx_taps
+>>> referenced by image.c:1484 (/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c:1484)
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(image_dxt_dds)
+>>> referenced by image.c:1484 (/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c:1484)
+>>>               CMakeFiles/main.dir/home/runner/work/gtr2-open-engine/gtr2-open-engine/game/image.c.o:(image_dxt_dds)
+
+ld.lld: error: too many errors emitted, stopping now (use --error-limit=0 to see all errors)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+gmake[2]: *** [CMakeFiles/main.dir/build.make:183: libmain.so] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:112: CMakeFiles/main.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
