@@ -527,8 +527,8 @@ GlTex vk_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, 
 }
 
 /* One level of an uncompressed DDS as RGBA8: the level's bytes behind a one-level copy of the header, decoded. */
-static uint8_t *raw_level(const uint8_t *file, const uint8_t *level, int w, int h, int bits) {
-    size_t n = gfx_pc_level_bytes(w, h, 0, bits);
+static uint8_t *raw_level(const uint8_t *file, const uint8_t *level, int w, int h, int block, int bits) {
+    size_t n = gfx_pc_level_bytes(w, h, block, bits);
     uint8_t *one = malloc(128 + n);
     Image img;
     if (!one) return 0;
@@ -606,11 +606,11 @@ static unsigned dds_make(const uint8_t *data, size_t size, int want_cube, int ke
             l->h = ch;
             l->layer = f;
             l->level = k;
-            if (block) {
+            if (block && !VC.no_bc) {
                 l->data = d.data + at;
                 l->bytes = b;
             } else {
-                own[nlv] = raw_level(data, d.data + at, cw, ch, bits);
+                own[nlv] = raw_level(data, d.data + at, cw, ch, block, bits);
                 if (!own[nlv]) {
                     for (k = 0; k < nlv; k++) free(own[k]);
                     return 0;
@@ -624,7 +624,7 @@ static unsigned dds_make(const uint8_t *data, size_t size, int want_cube, int ke
             ch = ch > 1 ? ch / 2 : 1;
         }
     }
-    tex = tex_make(format_of(d.fourcc), d.w, d.h, nlevels, want_cube, lv, nlv, repeat, nlevels > 1 ? mode : 0);
+    tex = tex_make(block && VC.no_bc ? VK_FORMAT_R8G8B8A8_UNORM : format_of(d.fourcc), d.w, d.h, nlevels, want_cube, lv, nlv, repeat, nlevels > 1 ? mode : 0);
     for (k = 0; k < nlv; k++) free(own[k]);
     return tex;
 }

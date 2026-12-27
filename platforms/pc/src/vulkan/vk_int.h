@@ -93,6 +93,7 @@ typedef struct VkCore {
     uint32_t family;
     VkQueue queue;
     int has_budget;           /* VK_EXT_memory_budget */
+    int no_bc;                /* no textureCompressionBC (mobile GPUs): DXT decoded to RGBA8 (vk_tex.c) */
     int depth_clamp;          /* the depth clamp (the sun's cascades: the casters toward the sun kept at depth 0) */
     int frag_atomics;         /* the pixel programs' stores and atomics (the wet look's probe: vk_wet_probe) */
     VkFormat depth_format;    /* D24X8 (the game's), else D24S8, else D32 (float) */

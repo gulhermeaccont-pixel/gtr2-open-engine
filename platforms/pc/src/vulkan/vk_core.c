@@ -696,7 +696,6 @@ static int features_needed(const DeviceAsk *d) {
         int has;
         const char *name;
     } need[] = {
-        {d->have.features.textureCompressionBC, "textureCompressionBC"},
         {d->have.features.samplerAnisotropy, "samplerAnisotropy"},
         {d->have12.bufferDeviceAddress, "bufferDeviceAddress"},
         {d->have12.descriptorIndexing, "descriptorIndexing"},
@@ -777,7 +776,8 @@ static void features_want(DeviceAsk *d) {
     memset(&d->want, 0, sizeof(d->want));
     d->want.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
     d->want.pNext = &d->want12;
-    d->want.features.textureCompressionBC = VK_TRUE;
+    d->want.features.textureCompressionBC = d->have.features.textureCompressionBC;
+    VC.no_bc = !d->have.features.textureCompressionBC;
     d->want.features.samplerAnisotropy = VK_TRUE;
     d->want.features.shaderInt64 = d->have.features.shaderInt64;
     /* The sun's cascades keep their casters toward the sun (game/gfx.h gfx_sun_cascade_begin). */
