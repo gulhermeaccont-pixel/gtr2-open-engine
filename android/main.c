@@ -117,7 +117,7 @@ static void draw(void) {
     float k = SDL_max(2.0f, SDL_min(w, h) / 360.0f);
     SDL_SetRenderScale(ren, k, k);
     SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
-    SDL_RenderDebugTextFormat(ren, 8, 24, "Open-GTR2 (%s)", SDL_GetRendererName(ren));
+    SDL_RenderDebugTextFormat(ren, 8, 24, "Open-GTR2 v2 (%s)", SDL_GetRendererName(ren));
     SDL_RenderDebugText(ren, 8, 36, status);
     if (item_count) SDL_RenderDebugTextFormat(ren, 8, 48, "%d/%d  toque nos lados", item_at + 1, item_count);
     SDL_RenderDebugText(ren, (w / k - 40) / 2, (h - bar / 2) / k - 4, "ABRIR");
@@ -130,7 +130,8 @@ int main(int argc, char **argv) {
     if (!SDL_Init(SDL_INIT_VIDEO)) return 1;
     win = SDL_CreateWindow("Open-GTR2", 1280, 720, SDL_WINDOW_FULLSCREEN);
     if (!win) return 1;
-    ren = SDL_CreateRenderer(win, "vulkan");
+    /* OpenGL ES for this viewer: on the player's phone the Vulkan 2D renderer left a black screen. */
+    ren = SDL_CreateRenderer(win, "opengles2");
     if (!ren) ren = SDL_CreateRenderer(win, 0);
     if (!ren) return 1;
     for (;;) {
@@ -147,7 +148,11 @@ int main(int argc, char **argv) {
             }
         }
         char *uri = SDL_SetAtomicPointer(&picked, 0);
-        if (uri) open_file(uri), SDL_free(uri);
+        if (uri) {
+            SDL_snprintf(status, sizeof(status), "Carregando...");
+            draw();
+            open_file(uri), SDL_free(uri);
+        }
         draw();
         SDL_Delay(16);
     }
