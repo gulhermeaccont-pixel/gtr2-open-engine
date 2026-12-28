@@ -205,6 +205,7 @@ add_library(rfpc_platform OBJECT
   src/vulkan/vk_frame_shadows.c
   src/vulkan/vk_frame_targets.c
   src/vulkan/vk_tex.c
+  src/vulkan/vk_bc.c
   src/vulkan/vk_prog.c
   src/vulkan/vk_prog_glsl.c
   src/vulkan/vk_hlsl.c

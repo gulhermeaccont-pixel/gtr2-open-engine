@@ -15,6 +15,7 @@
  * Every texture has a place in one bindless table (sampled images and cube maps by the same index, the samplers
  * apart); the programs read the place and the sampler pushed with each draw.
  */
+#include "vk_bc.h"
 #include "vk_int.h"
 
 #include "glview.h"
@@ -202,7 +203,7 @@ static VkFormat format_of(int fourcc) {
 }
 
 /* The CPU's copy of `nlv` pieces of data (each level's bytes, 16-byte aligned one after the other). */
-static VkTexCopy *copy_make(VkFormat fmt, const Level *lv, int nlv) {
+static VkTexCopy *copy_blocks(VkFormat fmt, const Level *lv, int nlv) {
     VkTexCopy *c;
     size_t total = 0, at = 0;
     int i;
@@ -228,6 +229,29 @@ static VkTexCopy *copy_make(VkFormat fmt, const Level *lv, int nlv) {
         c->lv[i].level = lv[i].level;
         at += (lv[i].bytes + 15) & ~(size_t)15;
     }
+    return c;
+}
+
+/* copy_blocks, the BC levels decoded to RGBA8 first on a GPU without textureCompressionBC (every upload comes here). */
+static VkTexCopy *copy_make(VkFormat fmt, const Level *lv, int nlv) {
+    int kind = fmt == VK_FORMAT_BC1_RGBA_UNORM_BLOCK ? 1 : fmt == VK_FORMAT_BC2_UNORM_BLOCK ? 2 : fmt == VK_FORMAT_BC3_UNORM_BLOCK ? 3 : 0;
+    Level *raw;
+    VkTexCopy *c = 0;
+    int i;
+    if (!VC.no_bc || !kind) return copy_blocks(fmt, lv, nlv);
+    raw = calloc((size_t)nlv, sizeof(*raw));
+    if (!raw) return 0;
+    for (i = 0; i < nlv; i++) {
+        uint8_t *px = malloc((size_t)lv[i].w * lv[i].h * 4);
+        raw[i] = lv[i];
+        raw[i].bytes = (size_t)lv[i].w * lv[i].h * 4;
+        raw[i].data = px;
+        if (!px || !vk_bc_decode(kind, lv[i].data, lv[i].bytes, lv[i].w, lv[i].h, px)) goto done;
+    }
+    c = copy_blocks(VK_FORMAT_R8G8B8A8_UNORM, raw, nlv);
+done:
+    for (i = 0; i < nlv; i++) free((void *)raw[i].data);
+    free(raw);
     return c;
 }
 
@@ -527,8 +551,8 @@ GlTex vk_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, 
 }
 
 /* One level of an uncompressed DDS as RGBA8: the level's bytes behind a one-level copy of the header, decoded. */
-static uint8_t *raw_level(const uint8_t *file, const uint8_t *level, int w, int h, int block, int bits) {
-    size_t n = gfx_pc_level_bytes(w, h, block, bits);
+static uint8_t *raw_level(const uint8_t *file, const uint8_t *level, int w, int h, int bits) {
+    size_t n = gfx_pc_level_bytes(w, h, 0, bits);
     uint8_t *one = malloc(128 + n);
     Image img;
     if (!one) return 0;
@@ -606,11 +630,11 @@ static unsigned dds_make(const uint8_t *data, size_t size, int want_cube, int ke
             l->h = ch;
             l->layer = f;
             l->level = k;
-            if (block && !VC.no_bc) {
+            if (block) {
                 l->data = d.data + at;
                 l->bytes = b;
             } else {
-                own[nlv] = raw_level(data, d.data + at, cw, ch, block, bits);
+                own[nlv] = raw_level(data, d.data + at, cw, ch, bits);
                 if (!own[nlv]) {
                     for (k = 0; k < nlv; k++) free(own[k]);
                     return 0;
@@ -624,7 +648,7 @@ static unsigned dds_make(const uint8_t *data, size_t size, int want_cube, int ke
             ch = ch > 1 ? ch / 2 : 1;
         }
     }
-    tex = tex_make(block && VC.no_bc ? VK_FORMAT_R8G8B8A8_UNORM : format_of(d.fourcc), d.w, d.h, nlevels, want_cube, lv, nlv, repeat, nlevels > 1 ? mode : 0);
+    tex = tex_make(format_of(d.fourcc), d.w, d.h, nlevels, want_cube, lv, nlv, repeat, nlevels > 1 ? mode : 0);
     for (k = 0; k < nlv; k++) free(own[k]);
     return tex;
 }
