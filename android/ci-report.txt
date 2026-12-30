@@ -1,5 +1,5 @@
-commit: 25ae78440f4ca640bdf4001a81d651e0c5d82c26
-run: https://github.com/gulhermeaccont-pixel/gtr2-open-engine/actions/runs/52101658568
+commit: ea056226ad467d41f363741dd108baeebf24deaf
+run: https://github.com/gulhermeaccont-pixel/gtr2-open-engine/actions/runs/52857831233
 apk: success
 game/bink.c: game/bink.c:11:10: fatal error: 'libavcodec/avcodec.h' file not found
 game/theme.c: game/theme_int.h:8:10: fatal error: 'lauxlib.h' file not found
