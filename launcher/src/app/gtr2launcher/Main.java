@@ -11,6 +11,7 @@ public class Main extends Activity {
         TextView t = new TextView(this); t.setText("GTR2 Launcher"); t.setTextSize(30); l.addView(t);
         add(l, "JOGAR (abrir Winlator)", new Runnable() { public void run() { play(); } });
         add(l, "Escolher o app do Winlator", new Runnable() { public void run() { choose(); } });
+        add(l, "Visualizador nativo (texturas)", new Runnable() { public void run() { viewer(); } });
         add(l, "1. Escolher a pasta do GTR2", new Runnable() { public void run() {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 1); } });
         add(l, "2. Instalar/atualizar o port", new Runnable() { public void run() { port(); } });
@@ -30,6 +31,10 @@ public class Main extends Activity {
         String pkg = p.getString("pkg", null);
         Intent i = pkg == null ? null : getPackageManager().getLaunchIntentForPackage(pkg);
         if (i == null) choose(); else startActivity(i);
+    }
+    void viewer() {
+        Intent i = getPackageManager().getLaunchIntentForPackage("br.opengtr2");
+        if (i == null) say("Instale antes o app Open-GTR2."); else startActivity(i);
     }
     void choose() {
         final PackageManager m = getPackageManager();
