@@ -8,6 +8,7 @@
 #include "gamerand.h"
 #include "glview.h"
 #include "omni.h"
+#include "port.h"
 #include "prof.h"
 #include "scalar.h"
 #include "sky.h"
@@ -521,6 +522,9 @@ static int cap_at(const Pool *pl, float f, int waypoints) {
     if (!(pl->rx.particle & PART_PLANE) || (pl->rx.particle & PART_GMTFILE)) return 0;
     if (t == TERRAIN_FX_GROOVE || t == TERRAIN_FX_WETGROOVE || t == TERRAIN_FX_WALLSKID) c = (float)max;
     else c = (float)lrintf((float)max * f);
+    /* Port choices: a larger or smaller amount of wheel particles takes as many more or fewer places. */
+    if (t == TERRAIN_FX_TIRESMOKE) c *= fminf(fmaxf(port_value(PORT_TIRE_SMOKE_AMOUNT), 0.0f), 3.0f);
+    else if (t == TERRAIN_FX_DUST || t == TERRAIN_FX_DIRT) c *= fminf(fmaxf(port_value(PORT_DUST_AMOUNT), 0.0f), 3.0f);
     if (c > QUADS_MAX) c = QUADS_MAX;
     return (int)c;
 }

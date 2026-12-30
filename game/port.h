@@ -1579,6 +1579,9 @@ typedef enum PortChoice {
                                    (triangle, height, hub) and the body's pose/velocity, for diagnosing no-ground/NaN
                                    relocations; the extra per-wheel track_ground probes and string build run only with
                                    this on. 0 off (the game's count, no per-check overhead) */
+    PORT_TIRE_SMOKE_AMOUNT,     /* ~Tire Smoke Amount: the wheels' tyre smoke, 0 none to 3 (the emissions' spacing
+                                   divided by it, the reserves' places multiplied by it); 1 the game's */
+    PORT_DUST_AMOUNT,           /* ~Dust Amount: the same for the wheels' dust and dirt */
     PORT_CHOICES
 } PortChoice;
 

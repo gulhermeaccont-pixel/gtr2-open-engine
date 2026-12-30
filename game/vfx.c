@@ -171,6 +171,8 @@ static int flow_tag(int car, int emitter_flow) {
    counter moved on before it is read. */
 static void emit_wheels(int car, VfxCar *vc, const VfxIn *in, double t, float tmin, float dmin) {
     int i, k, r, tag = flow_tag(car, settings_value("Tire Emitter Flow", 0.0f) != 0);
+    /* Port choices: the amounts divide the spacing, 0 emits nothing. */
+    float ks = fminf(port_value(PORT_TIRE_SMOKE_AMOUNT), 3.0f), kd = fminf(port_value(PORT_DUST_AMOUNT), 3.0f);
     for (i = 0; i < 4; i++) {
         VfxWheel *w = &vc->w[i];
         int ids[8], n, blk;
@@ -191,20 +193,20 @@ static void emit_wheels(int car, VfxCar *vc, const VfxIn *in, double t, float tm
                 int type = rx ? rx->type : -1, e;
                 float inten;
                 if (type == TERRAIN_FX_DUST) {
-                    if (!(w->dust > 0)) continue;
+                    if (!(w->dust > 0) || !(kd > 0)) continue;
                     e = WE_DUST;
                     inten = fminf(1.0f, w->dust * in->ter[i]->top_speed);
-                    if (!due(&w->last[e], tk, p, 3.0f * tmin, 3.0f * dmin)) continue;
+                    if (!due(&w->last[e], tk, p, 3.0f * tmin / kd, 3.0f * dmin / kd)) continue;
                 } else if (type == TERRAIN_FX_DIRT) {
-                    if (w->B == 0) continue;
+                    if (w->B == 0 || !(kd > 0)) continue;
                     e = WE_DIRT;
                     inten = w->B;
-                    if (!due(&w->last[e], tk, p, tmin, dmin)) continue;
+                    if (!due(&w->last[e], tk, p, tmin / kd, dmin / kd)) continue;
                 } else if (type == TERRAIN_FX_TIRESMOKE) {
-                    if (w->A == 0) continue;
+                    if (w->A == 0 || !(ks > 0)) continue;
                     e = WE_SMOKE;
                     inten = w->A;
-                    if (!due(&w->last[e], tk, p, tmin, dmin)) continue;
+                    if (!due(&w->last[e], tk, p, tmin / ks, dmin / ks)) continue;
                 } else {
                     continue;
                 }
